@@ -8,9 +8,8 @@ public class Game {
     private GameStatus status;
     private final String secretWord;
     private int attemptsLeft;
-    Scanner scanner = new Scanner(System.in);
-    private final Set<Character> usedLetterSet;
-    StringBuilder mask;
+    private Board board;
+
 
     public Game() {
         Word word = new Word();
@@ -19,19 +18,18 @@ public class Game {
 
     public Game(String secretWord) {
         this.secretWord = secretWord.toLowerCase();
+        this.board = new Board(this.secretWord.length());
         this.status = GameStatus.INPROGRESS;
         this.attemptsLeft = MAX_ATTEMPTS;
-        this.usedLetterSet = new HashSet<>();
-        this.mask = new StringBuilder("_".repeat(this.secretWord.length()));
     }
 
     public GameStatus makeMove() {
-        System.out.println(this.mask);
-        char letter = userInput();
-        System.out.println(this.usedLetterSet);
+        System.out.println(this.board.mask);
+        char letter = this.board.userInput();
+        System.out.println(this.board.usedLetterSet);
         if (this.secretWord.contains(String.valueOf(letter))) {
-            List<Integer> positionsForOpen = findPositionLetter(letter, this.secretWord);
-            openLetterInLine(positionsForOpen, letter);
+            List<Integer> positionsForOpen = this.board.findPositionLetter(letter, this.secretWord);
+            this.board.openLetterInLine(positionsForOpen, letter);
             return GameStatus.CORRECT;
         }
         attemptsLeft--;
@@ -39,16 +37,16 @@ public class Game {
     }
 
     public boolean isGameOver() {
-        return this.mask.toString().toLowerCase().equals(this.secretWord) || this.attemptsLeft == 0;
+        return this.board.mask.toString().toLowerCase().equals(this.secretWord) || this.attemptsLeft == 0;
     }
 
     private void checkWinner() {
         if (this.attemptsLeft > 0) {
             this.status = GameStatus.WIN;
+            System.out.println(this.secretWord);
             System.out.println("WIN");
             System.exit(0);
-        }
-        else {
+        } else {
             this.status = GameStatus.LOSE;
             System.out.println("LOSE");
             System.exit(0);
@@ -72,47 +70,5 @@ public class Game {
         checkWinner();
     }
 
-    private boolean isValidInput(String input) {
-        return input.length() == 1 && Character.isLetter(input.charAt(0));
-    }
-
-    public Character userInput() {
-        String input;
-        do {
-            System.out.print("Введите букву: ");
-            input = scanner.nextLine().trim();
-            if (!isValidInput(input)) {
-                System.out.println("Некорректный ввод: нужна ровно одна буква.");
-                continue;
-            }
-            char letter = Character.toLowerCase(input.charAt(0));
-            if (this.usedLetterSet.contains(letter)) {
-                System.out.println("Эта буква уже была, попробуйте другую.");
-                continue;
-            }
-            this.usedLetterSet.add(letter);
-            return letter;
-        } while (true);
-    }
-
-    private List<Integer> findPositionLetter(Character letter, String word) {
-        List<Integer> idxLetter = new ArrayList<>();
-        int idx = word.indexOf(letter);
-        while (idx != -1) {
-            idxLetter.add(idx);
-            idx = word.indexOf(letter, idx + 1);
-        }
-        return idxLetter;
-    }
-
-    private void openLetterInLine(List<Integer> positions, Character letter) {
-        for (int pos : positions) {
-            if (pos == 0) {
-                this.mask.setCharAt(pos, Character.toUpperCase(letter));
-                continue;
-            }
-            this.mask.setCharAt(pos, letter);
-        }
-    }
 
 }
