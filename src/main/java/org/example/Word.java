@@ -4,9 +4,8 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-// Мб в будущем стоит добавить частоту появления слов и выдавать самые редкие слова
 public class Word {
-    private static Integer minLength = 4;
+    private static final int MIN_LENGTH = 4;
     private static List<String> secretWords = new ArrayList<>();
 
     // Конструктор под сложность слов => сложность игры
@@ -28,8 +27,7 @@ public class Word {
                 for (String part : parts) {
                     if (!part.isEmpty()) {
                         if (validateWord(part)) {
-                            secretWords.add(part);
-                            System.out.println(part);
+                            secretWords.add(part.toLowerCase());
                         }
                     }
                 }
@@ -47,9 +45,9 @@ public class Word {
         Word.secretWords = secretWords;
     }
 
-    public static boolean validateWord(String word) {
+    private static boolean validateWord(String word) {
         if (word != null) {
-            boolean hasMinimumLength = word.length() >= minLength;
+            boolean hasMinimumLength = word.length() >= MIN_LENGTH;
             boolean containsOnlyLetter = word.matches("[a-zA-Z]+") || word.matches("[а-яА-ЯЁё]+");
             return hasMinimumLength && containsOnlyLetter;
         }
@@ -57,8 +55,7 @@ public class Word {
     }
 
     public String getSecretWord() {
-        List<String> words = getSecretWords();
-        int index = (int) (Math.random() * words.size());
-        return words.get(index);
+        int index = (int) (Math.random() * getSecretWords().size());
+        return getSecretWords().get(index);
     }
 }
